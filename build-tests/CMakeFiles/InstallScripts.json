@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"D:/ych_eba2/pks2/build-tests/cmake_install.cmake",
+		"D:/ych_eba2/pks2/build-tests/_deps/catch2-build/cmake_install.cmake",
+		"D:/ych_eba2/pks2/build-tests/_deps/catch2-build/src/cmake_install.cmake",
+		"D:/ych_eba2/pks2/build-tests/tests/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

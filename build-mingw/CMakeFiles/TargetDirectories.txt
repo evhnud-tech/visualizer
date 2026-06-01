@@ -1,0 +1,3 @@
+D:/ych_eba2/pks2/build-mingw/CMakeFiles/target_exec.dir
+D:/ych_eba2/pks2/build-mingw/CMakeFiles/edit_cache.dir
+D:/ych_eba2/pks2/build-mingw/CMakeFiles/rebuild_cache.dir

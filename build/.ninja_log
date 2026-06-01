@@ -1,0 +1,14 @@
+# ninja log v7
+49	1699	7989464223100841	CMakeFiles/target_exec.dir/src/core/Renderer.cpp.obj	7628d4b357a7aa9b
+152	1837	7989464224126544	CMakeFiles/target_exec.dir/src/sorts/QuickSort.cpp.obj	6a05786222ea5d42
+187	1857	7989464224490437	CMakeFiles/target_exec.dir/src/sorts/SelectionSort.cpp.obj	fd1aa2fb66d69f4e
+134	1884	7989464223956565	CMakeFiles/target_exec.dir/src/sorts/InsertionSort.cpp.obj	85237b0117dff615
+123	1894	7989464223856543	CMakeFiles/target_exec.dir/src/sorts/HeapSort.cpp.obj	7967f3f1e04fab2
+34	1896	7989464222948646	CMakeFiles/target_exec.dir/src/main.cpp.obj	15e022617852956f
+115	1908	7989464223756579	CMakeFiles/target_exec.dir/src/sorts/BubbleSort.cpp.obj	827606a14f5cebd4
+144	1932	7989464224046549	CMakeFiles/target_exec.dir/src/sorts/MergeSort.cpp.obj	944c308e56272ad
+103	1990	7989464223646583	CMakeFiles/target_exec.dir/src/core/StatsExporter.cpp.obj	4e33c2bf3dc17c48
+41	2030	7989464223015215	CMakeFiles/target_exec.dir/src/core/ArrayFileReader.cpp.obj	f80323f60517562
+80	2614	7989464223409180	CMakeFiles/target_exec.dir/src/core/SortRegistry.cpp.obj	6784b09162431183
+91	2805	7989464223526354	CMakeFiles/target_exec.dir/src/core/SortVisualizer.cpp.obj	ed2775d7250aa6ab
+2806	3110	7989464250662827	target_exec.exe	f52eceb47c7a7c44
