@@ -44,6 +44,53 @@ GUI-версия:
 .\build-mingw\target_exec.exe
 ```
 
+## Docker
+
+Проект собирается в чистом Linux-окружении через многостадийную сборку.
+
+Сборка образа:
+
+```bash
+docker build -t sortviz .
+```
+
+Запуск Catch2-тестов внутри контейнера:
+
+```bash
+docker run --rm sortviz test
+```
+
+Запуск сценария:
+
+```bash
+docker run --rm sortviz scenario --export /app/scenario.csv
+```
+
+Запуск основной программы с аргументами:
+
+```bash
+docker run --rm -it sortviz app --algorithm BubbleSort --delay 0 --export /app/result.csv
+```
+
+Доступные режимы контейнера:
+
+```text
+test      запустить Catch2-тесты
+scenario  запустить сценарный мини-раннер
+app       запустить основную программу
+```
+
+Доступные аргументы основного режима:
+
+```text
+--help            показать справку
+--all             запустить все алгоритмы
+--algorithm NAME  выбрать один алгоритм
+--file PATH       загрузить массив из файла
+--delay MS        задержка между шагами
+--export FILE     сохранить статистику в CSV
+```
+
 ## Примечание
 
 Если GUI не стартует из-за шрифта, проверьте путь к `arial.ttf` в `src/gui/GuiApp.cpp`.

@@ -1,0 +1,37 @@
+# Build folders
+/build/
+/build-*/
+/build-tests/
+/build-mingw/
+
+# CMake and build artifacts
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.ninja
+
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.o
+*.obj
+
+# IDE/editor
+.vscode/
+.idea/
+*.user
+
+# Dependencies built by FetchContent
+_deps/
+
+# Logs and temporary
+*.log
+*.tmp
+
+# Exported CSV results
+*.csv

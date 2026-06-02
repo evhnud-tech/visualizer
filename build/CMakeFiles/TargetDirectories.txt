@@ -1,3 +1,0 @@
-D:/ych_eba2/pks2/build/CMakeFiles/target_exec.dir
-D:/ych_eba2/pks2/build/CMakeFiles/edit_cache.dir
-D:/ych_eba2/pks2/build/CMakeFiles/rebuild_cache.dir

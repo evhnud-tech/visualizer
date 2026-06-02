@@ -1,4 +1,5 @@
 #include <catch2/catch_test_macros.hpp>
+// Мини-сценарий: сортировка + экспорт статистики
 #include "sorts/BubbleSort.h"
 #include "core/StatsExporter.h"
 #include <fstream>

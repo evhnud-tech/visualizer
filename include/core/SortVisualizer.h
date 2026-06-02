@@ -2,13 +2,14 @@
 
 #include "core/SortRegistry.h"
 
+#include <string>
 #include <vector>
 
 namespace sortviz {
 
 class SortVisualizer {
 public:
-    void run();
+    void run(const std::vector<std::string>& arguments = {});
 
 private:
     SortRegistry registry_;

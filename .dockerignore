@@ -1,0 +1,17 @@
+build/
+build-*/
+.git/
+.vscode/
+.idea/
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+sessions_export.csv
+*.csv
+*.log
+*.tmp
+build-tests/_deps/

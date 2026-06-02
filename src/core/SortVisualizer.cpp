@@ -6,6 +6,7 @@
 #include "core/StatsExporter.h"
 
 #include <chrono>
+#include <algorithm>
 #include <cctype>
 #include <iostream>
 #include <random>
@@ -19,6 +20,65 @@ namespace {
 
 void printHeader(const std::string& text) {
     std::cout << "\n=== " << text << " ===\n";
+}
+
+struct CommandLineOptions {
+    bool help = false;
+    bool allAlgorithms = false;
+    bool exportCsv = false;
+    bool hasAlgorithm = false;
+    bool hasInputFile = false;
+    int delayMs = 150;
+    std::string algorithmName;
+    std::string inputFile;
+    std::string exportFile;
+};
+
+CommandLineOptions parseArguments(const std::vector<std::string>& arguments) {
+    CommandLineOptions options;
+
+    for (std::size_t index = 0; index < arguments.size(); ++index) {
+        const std::string& argument = arguments[index];
+
+        if (argument == "--help" || argument == "-h") {
+            options.help = true;
+        } else if (argument == "--all") {
+            options.allAlgorithms = true;
+        } else if (argument == "--algorithm" && index + 1 < arguments.size()) {
+            options.algorithmName = arguments[++index];
+            options.hasAlgorithm = true;
+        } else if (argument.rfind("--algorithm=", 0) == 0) {
+            options.algorithmName = argument.substr(std::string("--algorithm=").size());
+            options.hasAlgorithm = true;
+        } else if (argument == "--file" && index + 1 < arguments.size()) {
+            options.inputFile = arguments[++index];
+            options.hasInputFile = true;
+        } else if (argument.rfind("--file=", 0) == 0) {
+            options.inputFile = argument.substr(std::string("--file=").size());
+            options.hasInputFile = true;
+        } else if (argument == "--export" && index + 1 < arguments.size()) {
+            options.exportFile = arguments[++index];
+            options.exportCsv = true;
+        } else if (argument.rfind("--export=", 0) == 0) {
+            options.exportFile = argument.substr(std::string("--export=").size());
+            options.exportCsv = true;
+        } else if (argument == "--delay" && index + 1 < arguments.size()) {
+            options.delayMs = std::max(0, std::stoi(arguments[++index]));
+        } else if (argument.rfind("--delay=", 0) == 0) {
+            options.delayMs = std::max(0, std::stoi(argument.substr(std::string("--delay=").size())));
+        }
+    }
+
+    return options;
+}
+
+void printUsage() {
+    std::cout << "Usage:\n"
+              << "  target_exec [--all] [--algorithm NAME] [--file PATH] [--delay MS] [--export FILE] [--help]\n\n"
+              << "Examples:\n"
+              << "  target_exec --algorithm BubbleSort --delay 0\n"
+              << "  target_exec --all --export report.csv\n"
+              << "  target_exec --file data.txt --algorithm QuickSort\n";
 }
 
 } // namespace
@@ -76,8 +136,93 @@ bool SortVisualizer::readYesNo(const char* prompt, bool defaultValue) {
     return answer == 'y';
 }
 
-void SortVisualizer::run() {
+void SortVisualizer::run(const std::vector<std::string>& arguments) {
     printHeader("Sort Visualizer");
+
+    const CommandLineOptions options = parseArguments(arguments);
+    if (options.help) {
+        printUsage();
+        return;
+    }
+
+    const bool nonInteractive = !arguments.empty();
+
+    auto loadBaseValues = [&]() {
+        if (options.hasInputFile) {
+            return ArrayFileReader::read(options.inputFile);
+        }
+        return generateSample();
+    };
+
+    auto runAlgorithms = [&](const std::vector<std::string>& algorithmNames, const std::vector<int>& baseValues) {
+        Renderer renderer;
+        renderer.printArray(baseValues);
+
+        for (const auto& algorithmName : algorithmNames) {
+            const ISortAlgorithm* algorithm = registry_.find(algorithmName);
+            if (!algorithm) {
+                std::cerr << "Unknown algorithm: " << algorithmName << '\n';
+                continue;
+            }
+
+            std::vector<int> values = baseValues;
+            printHeader(algorithm->name());
+
+            auto onStep = [&](const std::vector<int>& current, std::size_t first, std::size_t second, const SortStats& /*stats*/) {
+                renderer.printArray(current, first, second);
+                if (options.delayMs > 0) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(options.delayMs));
+                }
+            };
+
+            const auto start = std::chrono::steady_clock::now();
+            SortStats stats = algorithm->sort(values, onStep);
+            const auto finish = std::chrono::steady_clock::now();
+            const auto durationMs = std::chrono::duration_cast<std::chrono::milliseconds>(finish - start).count();
+
+            std::cout << "Sorted result: ";
+            renderer.printArray(values);
+            std::cout << "Comparisons: " << stats.comparisons << '\n';
+            std::cout << "Swaps: " << stats.swaps << '\n';
+            std::cout << "Passes: " << stats.passes << '\n';
+            std::cout << "Duration (ms): " << durationMs << '\n';
+
+            if (options.exportCsv) {
+                StatsExporter::getInstance().clear();
+                StatsExporter::getInstance().recordSession(algorithm->name(), stats, values.size(), durationMs);
+                StatsExporter::getInstance().exportToCSV(options.exportFile);
+                StatsExporter::getInstance().clear();
+                std::cout << "Saved to " << options.exportFile << '\n';
+            }
+        }
+    };
+
+    if (nonInteractive) {
+        std::vector<int> baseValues;
+        try {
+            baseValues = loadBaseValues();
+        } catch (const std::exception& error) {
+            std::cerr << "Input error: " << error.what() << '\n';
+            baseValues = generateSample();
+        }
+
+        if (baseValues.empty()) {
+            baseValues = generateSample();
+        }
+
+        std::vector<std::string> algorithmNames;
+        if (options.allAlgorithms) {
+            algorithmNames = registry_.names();
+        } else if (options.hasAlgorithm) {
+            algorithmNames.push_back(options.algorithmName);
+        } else {
+            algorithmNames.push_back(registry_.names().front());
+        }
+
+        std::cout << "Array size: " << baseValues.size() << '\n';
+        runAlgorithms(algorithmNames, baseValues);
+        return;
+    }
 
     std::cout << "1) sample array\n";
     std::cout << "2) enter array manually\n";
@@ -130,43 +275,7 @@ void SortVisualizer::run() {
         }
     }
 
-    for (const auto& algorithmName : algorithmNames) {
-        const ISortAlgorithm* algorithm = registry_.find(algorithmName);
-        if (!algorithm) {
-            continue;
-        }
-
-        std::vector<int> values = baseValues;
-        printHeader(algorithm->name());
-
-        auto onStep = [&](const std::vector<int>& current, std::size_t first, std::size_t second, const SortStats& /*stats*/) {
-            renderer.printArray(current, first, second);
-            if (delayMs > 0) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
-            }
-        };
-
-        const auto start = std::chrono::steady_clock::now();
-        SortStats stats = algorithm->sort(values, onStep);
-        const auto finish = std::chrono::steady_clock::now();
-        const auto durationMs = std::chrono::duration_cast<std::chrono::milliseconds>(finish - start).count();
-
-        std::cout << "Sorted result: ";
-        renderer.printArray(values);
-        std::cout << "Comparisons: " << stats.comparisons << '\n';
-        std::cout << "Swaps: " << stats.swaps << '\n';
-        std::cout << "Passes: " << stats.passes << '\n';
-        std::cout << "Duration (ms): " << durationMs << '\n';
-
-        if (readYesNo("Export statistics to CSV?", false)) {
-            const std::string fileName = algorithm->name() + "_stats.csv";
-            StatsExporter::getInstance().clear();
-            StatsExporter::getInstance().recordSession(algorithm->name(), stats, values.size(), durationMs);
-            StatsExporter::getInstance().exportToCSV(fileName);
-            StatsExporter::getInstance().clear();
-            std::cout << "Saved to " << fileName << '\n';
-        }
-    }
+    runAlgorithms(algorithmNames, baseValues);
 }
 
 } // namespace sortviz

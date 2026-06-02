@@ -1,4 +1,5 @@
 #include <catch2/catch_test_macros.hpp>
+// Регистрирую несколько сессий и проверяю, что CSV создаётся с ожидаемым содержимым
 #include <fstream>
 #include <cstdio>
 #include "core/StatsExporter.h"
@@ -6,6 +7,8 @@
 
 using namespace sortviz;
 
+// Для отладки: очищаю экспортер, регистрирую две сессии и проверяю, что CSV файл
+// создается и содержит имена зарегистрированных алгоритмов.
 TEST_CASE("StatsExporter records and exports CSV", "[StatsExporter]") {
     auto& exp = StatsExporter::getInstance();
     exp.clear();
@@ -19,6 +22,7 @@ TEST_CASE("StatsExporter records and exports CSV", "[StatsExporter]") {
     auto fname = std::string("test_stats_export_") + "tmp.csv";
     exp.exportToCSV(fname);
 
+    // читаю созданный CSV и проверяю содержимое
     std::ifstream ifs(fname);
     REQUIRE(ifs.good());
     std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
@@ -28,6 +32,7 @@ TEST_CASE("StatsExporter records and exports CSV", "[StatsExporter]") {
     REQUIRE(content.find("AlgoB") != std::string::npos);
     REQUIRE(!content.empty());
 
+    // удаляю временный CSV
     std::remove(fname.c_str());
     exp.clear();
 }
